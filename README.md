@@ -1,8 +1,8 @@
 # Little Games
 
-A home-screen web app for a toddler's iPad. It opens full screen, works offline, and has a home screen of big picture tiles: Basketball and Soccer.
+A home-screen web app for a toddler's iPad. It opens full screen, works offline, and has a home screen of big picture tiles: Basketball, Soccer and Diving.
 
-In both games the swipe's direction matters. A fairly straight swipe up scores. A crooked one hits the rim or post, or goes wide, and a tap rolls short. In Soccer, a friendly goalie wanders and sometimes catches the ball. Misses get a silly "whoops" sound, never a sad one.
+In both games the swipe's direction matters. A fairly straight swipe up scores. A crooked one hits the rim or post, or goes wide, and a tap rolls short. In Soccer, a friendly goalie wanders and sometimes catches the ball. In Diving, a longer swipe means more flips. A straight swipe is a clean dive (a point), a crooked one is a belly flop, and a tap is a cannonball. Misses get a silly "whoops" sound, never a sad one.
 
 ## Put it online (GitHub Pages, free)
 
@@ -40,6 +40,7 @@ shared/fx.js            sounds, confetti, stars, score pop, swipe reading (used 
 icons/                  home-screen icons
 games/hoops/            Basketball game
 games/soccer/           Soccer game
+games/diving/           Diving game
 ```
 
 ## Adding a game (e.g. a drawing pad)
@@ -56,7 +57,7 @@ games/soccer/           Soccer game
 
 ## Making it easier or harder
 
-The numbers at the top of `games/hoops/hoops.js` (`AIM_SWISH`, `AIM_RIM`, `MIN_POWER`) and `games/soccer/soccer.js` (`AIM_REACH`, `GOALIE_RANGE`, `GOALIE_SPEED`, `MIN_POWER`) control how forgiving each game is. Raise `AIM_SWISH` or lower `AIM_REACH` to make scoring easier.
+The numbers at the top of `games/hoops/hoops.js` (`AIM_SWISH`, `AIM_RIM`, `MIN_POWER`) and `games/soccer/soccer.js` (`AIM_REACH`, `GOALIE_RANGE`, `GOALIE_SPEED`, `MIN_POWER`), and `games/diving/diving.js` (`AIM_CLEAN`, `MIN_POWER`) control how forgiving each game is. Raise `AIM_SWISH` or lower `AIM_REACH` to make scoring easier.
 
 ## Updates
 

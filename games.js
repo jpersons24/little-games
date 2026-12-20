@@ -26,6 +26,13 @@ self.GAMES = [
     dir: 'games/soccer/',
     files: ['', 'index.html', 'soccer.js', 'thumb.svg'],
   },
+  {
+    id: 'diving',
+    name: 'Diving',
+    color: '#2a9fd0',
+    dir: 'games/diving/',
+    files: ['', 'index.html', 'diving.js', 'thumb.svg'],
+  },
   // {
   //   id: 'drawing',
   //   name: 'Drawing',
