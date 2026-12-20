@@ -1,6 +1,6 @@
 /* Service worker: makes the app work offline.
    Bump CACHE_VERSION whenever you change or add files. */
-const CACHE_VERSION = 'little-games-v1';
+const CACHE_VERSION = 'little-games-v2';
 
 importScripts('games.js');
 
@@ -11,6 +11,7 @@ const CORE = [
   'games.js',
   'shared/app.css',
   'shared/app.js',
+  'shared/fx.js',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',

@@ -1,6 +1,8 @@
 # Little Games
 
-A home-screen web app for a toddler's iPad. It opens full screen, works offline, and has a home screen of big picture tiles. Basketball is the first game.
+A home-screen web app for a toddler's iPad. It opens full screen, works offline, and has a home screen of big picture tiles: Basketball and Soccer.
+
+In both games the swipe's direction matters. A fairly straight swipe up scores. A crooked one hits the rim or post, or goes wide, and a tap rolls short. In Soccer, a friendly goalie wanders and sometimes catches the ball. Misses get a silly "whoops" sound, never a sad one.
 
 ## Put it online (GitHub Pages, free)
 
@@ -34,20 +36,27 @@ sw.js                   offline support (bump CACHE_VERSION after changes)
 manifest.webmanifest    app name, icon, full-screen setting
 shared/app.css          full-screen and no-zoom rules, home button styles
 shared/app.js           offline registration, zoom blocking, hold-to-go-home button
+shared/fx.js            sounds, confetti, stars, score pop, swipe reading (used by games)
 icons/                  home-screen icons
 games/hoops/            Basketball game
+games/soccer/           Soccer game
 ```
 
 ## Adding a game (e.g. a drawing pad)
 
-1. Create `games/drawing/` with an `index.html`, using `games/hoops/index.html` as a template. Keep these two lines so it gets the shared styles and the home button:
+1. Create `games/drawing/` with an `index.html`, using `games/hoops/index.html` as a template. Keep these lines so it gets the shared styles, the home button and the effects:
    ```html
    <link rel="stylesheet" href="../../shared/app.css">
    <script src="../../shared/app.js" data-home></script>
+   <script src="../../shared/fx.js"></script>
    ```
 2. Add a `thumb.svg` (the picture on the tile).
 3. Add an entry to `games.js` (there's a commented-out example).
 4. Bump `CACHE_VERSION` in `sw.js`, then push.
+
+## Making it easier or harder
+
+The numbers at the top of `games/hoops/hoops.js` (`AIM_SWISH`, `AIM_RIM`, `MIN_POWER`) and `games/soccer/soccer.js` (`AIM_REACH`, `GOALIE_RANGE`, `GOALIE_SPEED`, `MIN_POWER`) control how forgiving each game is. Raise `AIM_SWISH` or lower `AIM_REACH` to make scoring easier.
 
 ## Updates
 
