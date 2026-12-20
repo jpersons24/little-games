@@ -1,0 +1,34 @@
+/* Shared by every page: full-screen, no zoom, no text selection, no long-press menus. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
+img, svg { -webkit-user-drag: none; }
+
+/* Home button that appears in every game: hold it to go back. */
+#lg-home {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  width: 60px; height: 60px;
+  border: 0; border-radius: 50%;
+  background: #ffffffcc;
+  display: grid; place-items: center;
+  z-index: 10;
+}
+#lg-home svg { width: 60px; height: 60px; position: absolute; inset: 0; }
+#lg-home .ring { fill: none; stroke: #e8641c; stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 170; stroke-dashoffset: 170; transform: rotate(-90deg); transform-origin: 50% 50%; }
+#lg-home:focus-visible { outline: 3px solid #e8641c; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
