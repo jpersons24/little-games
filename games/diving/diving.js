@@ -13,7 +13,7 @@ const AIM_CLEAN = 0.3;    // inside this: a clean dive
 const MIN_POWER = 0.35;   // weaker than this: cannonball
 
 let W, H, m, sea, board, L;
-let score = 0, diver, drops = [], ripples = [], bubbles = [], clouds = [], clock = 0, idle = 0, cheer = 0, boardFlex = 0, boardV = 0;
+let score = 0, diver, words = [], drops = [], ripples = [], bubbles = [], clouds = [], clock = 0, idle = 0, cheer = 0, boardFlex = 0, boardV = 0;
 
 function layout() {
   const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
@@ -50,8 +50,69 @@ function jump(s) {
     state: 'air', t: 0, dur: 0.9 + p * 0.25, kind, flips,
     x0: diver.x, y0: diver.y, ex, ey: sea, peak: Math.max(H * 0.1 + L * 0.6, board.y - m * (0.08 + p * 0.07)), endRot,
   });
-  boardV = m * 1.5; FX.boing();
+  boardV = m * 1.5; sfx.jump(diver.dur, flips);
 }
+
+/* ---------- sound effects (all made with Web Audio, no files) ---------- */
+const sfx = {
+  jump(dur, flips) {
+    FX.tone(170, 0, 0.35, 'sine', 0.25, 520);                       // boi-oing of the board
+    FX.tone(240, 0.05, 0.25, 'triangle', 0.08, 600);
+    for (let i = 0; i < flips; i++) FX.noise(0.22, 900, 0.18, { type: 'bandpass', to: 2600, delay: dur * (0.25 + i * 0.5 / Math.max(1, flips)) });
+  },
+  drips(n, from, to, vol = 0.07) {                                   // water raining back down
+    for (let i = 0; i < n; i++) { const f = 700 + Math.random() * 900; FX.tone(f, from + Math.random() * (to - from), 0.06, 'sine', vol, f * 1.6); }
+  },
+  bubbles(n, from) {
+    for (let i = 0; i < n; i++) { const f = 350 + Math.random() * 500; FX.tone(f, from + i * 0.07, 0.08, 'sine', 0.07, f * 2); }
+  },
+  clean() {                                                          // a neat "shhlip" and a few bubbles
+    FX.noise(0.3, 3500, 0.3, { type: 'highpass', decay: 3 });
+    FX.noise(0.55, 1200, 0.18, { type: 'lowpass', to: 300, decay: 2, delay: 0.04 });
+    this.bubbles(6, 0.2);
+  },
+  flop() {                                                           // a loud SLAP, a messy splash and a silly trombone
+    FX.noise(0.1, 1800, 0.9, { type: 'bandpass', q: 0.6, decay: 4 });
+    FX.tone(150, 0, 0.12, 'square', 0.15, 70);
+    FX.noise(1.0, 1600, 0.35, { type: 'lowpass', to: 250, decay: 1.5, delay: 0.03 });
+    this.drips(10, 0.35, 1.1);
+    [392, 370, 349].forEach((f, i) => FX.tone(f, 0.55 + i * 0.3, 0.28, 'triangle', 0.13));
+    for (let k = 0; k < 6; k++) FX.tone(330 + (k % 2 ? -8 : 8), 1.45 + k * 0.12, 0.14, 'triangle', 0.12);
+  },
+  cannon() {                                                         // a deep BOOM, a huge splash, lots of drips
+    FX.tone(120, 0, 0.6, 'sine', 0.55, 35);
+    FX.noise(0.18, 350, 0.6, { type: 'lowpass', decay: 3 });
+    FX.noise(1.5, 2200, 0.4, { type: 'lowpass', to: 200, decay: 1.2, delay: 0.05 });
+    this.drips(18, 0.4, 1.5, 0.08);
+    FX.tone(300, 0.15, 0.2, 'sine', 0.15, 700);
+  },
+};
+
+/* ---------- comic-book word bursts ---------- */
+function shout(text, cx, color) {
+  const size = Math.max(26, m * 0.07);
+  x.font = `900 italic ${size}px "Arial Black", ui-rounded, system-ui, sans-serif`;
+  const w = x.measureText(text).width, half = w * 0.75;
+  words.push({ text, x: Math.max(half + 10, Math.min(W - half - 10, cx)), y: Math.max(size * 2.2, sea - L * 1.5), color, size, w, t: 0, rot: (Math.random() - 0.5) * 0.25 });
+}
+function drawWords() {
+  for (const wd of words) {
+    const t = wd.t, pop = t < 0.18 ? (t / 0.18) * 1.25 : t < 0.3 ? 1.25 - (t - 0.18) / 0.12 * 0.25 : 1;
+    const wob = Math.sin(t * 9) * 0.03, a = t > 1.3 ? Math.max(0, 1 - (t - 1.3) / 0.3) : 1;
+    x.save(); x.globalAlpha = a; x.translate(wd.x, wd.y); x.rotate(wd.rot + wob); x.scale(pop, pop);
+    // spiky starburst
+    const rx = wd.w * 0.72 + wd.size * 0.4, ry = wd.size * 1.25, n = 16;
+    x.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a2 = i * Math.PI / n, r = i % 2 ? 0.78 : 1.06 + (i % 4 === 0 ? 0.08 : 0); x.lineTo(Math.cos(a2) * rx * r, Math.sin(a2) * ry * r); }
+    x.closePath(); x.fillStyle = wd.color; x.fill(); x.lineWidth = Math.max(3, wd.size * 0.09); x.strokeStyle = '#1d1d2b'; x.lineJoin = 'round'; x.stroke();
+    // the word
+    x.font = `900 italic ${wd.size}px "Arial Black", ui-rounded, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = wd.size * 0.22; x.strokeStyle = '#1d1d2b'; x.strokeText(wd.text, 0, wd.size * 0.05);
+    x.fillStyle = '#ffffff'; x.fillText(wd.text, 0, wd.size * 0.05);
+    x.restore();
+  }
+}
+
 
 /* ---------- splashes ---------- */
 function splash(cx, size) {
@@ -62,10 +123,6 @@ function splash(cx, size) {
   }
   ripples.push({ x: cx, r: L * 0.2, life: 1.4, size });
   for (let i = 0; i < 6 * size; i++) bubbles.push({ x: cx + (Math.random() - 0.5) * L * 0.5, y: sea + Math.random() * L, r: m * (0.006 + Math.random() * 0.01), vy: m * (0.1 + Math.random() * 0.1), life: 1.5 });
-}
-function sploosh(big) {
-  FX.tone(big ? 90 : 160, 0, 0.25, 'sine', 0.35, 50);
-  FX.tone(600, 0.02, 0.2, 'sine', 0.05, 200);
 }
 
 /* ---------- update ---------- */
@@ -106,22 +163,22 @@ function update(dt) {
   drops.forEach(p => { p.vy += m * 2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; });
   ripples = ripples.filter(r => (r.life -= dt) > 0); ripples.forEach(r => r.r += m * 0.25 * dt);
   bubbles = bubbles.filter(b => (b.life -= dt) > 0 && b.y > sea); bubbles.forEach(b => { b.y -= b.vy * dt; b.x += Math.sin(clock * 6 + b.r) * 0.3; });
+  words = words.filter(wd => (wd.t += dt) < 1.6);
   FX.update(dt, m);
 }
 
 function enter() {
   const d = diver;
   if (d.kind === 'clean') {
-    splash(d.x, 0.7); sploosh(false);
+    splash(d.x, 0.7); sfx.clean(); shout(['PERFECT!', 'SPLASH!', 'GREAT DIVE!'][score % 3], d.x, '#ffd23f');
     score++; FX.popScore(scoreEl, score);
     const big = score % 5 === 0; FX.yay(big); cheer = 1.2; FX.burst(d.x, sea - L, m, big);
     Object.assign(d, { state: 'under', t: 0, rot: Math.PI });
   } else if (d.kind === 'flop') {
-    splash(d.x, 2.2); sploosh(true); FX.tone(200, 0.05, 0.12, 'square', 0.08, 120);
-    setTimeout(FX.aww, 300);
+    splash(d.x, 2.2); sfx.flop(); shout('BELLY FLOP!', d.x, '#ff8c42');
     Object.assign(d, { state: 'float', t: 0 });
   } else {
-    splash(d.x, 3); sploosh(true); FX.boing();
+    splash(d.x, 3); sfx.cannon(); shout('CANNONBALL!', d.x, '#5fd3e8');
     Object.assign(d, { state: 'under', t: 0, rot: 0 });
   }
 }
@@ -224,7 +281,7 @@ function frame() {
   else { water(); draw(); }
   drawDrops();
   if (cheer > 0) FX.starRing(x, diver.x, sea - L * 0.8, L * 0.7, m * 0.035, 1 - cheer / 1.2);
-  FX.draw(x); hint();
+  FX.draw(x); drawWords(); hint();
 }
 
 let last = performance.now();
