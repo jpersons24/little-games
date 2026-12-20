@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Little Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4fb3f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Games">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="shared/app.css">
+<style>
+body {
+  background: linear-gradient(#4fb3f0, #bfe6fb 70%, #6fcf6a 70%);
+  display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 42vw), 1fr));
+  gap: clamp(16px, 4vw, 40px);
+  width: min(1000px, 100%);
+  justify-items: center;
+}
+.tile {
+  display: grid; justify-items: center; gap: 8px;
+  text-decoration: none; color: #fff;
+  font-size: clamp(22px, 4vw, 34px); font-weight: 800;
+  text-shadow: 0 2px 0 #0003;
+  transition: transform .15s;
+}
+.tile:active { transform: scale(.93); }
+.tile .pic {
+  width: clamp(150px, 30vw, 260px); aspect-ratio: 1;
+  border-radius: 28%;
+  border: 8px solid #fff;
+  box-shadow: 0 10px 0 #0002;
+  display: grid; place-items: center; overflow: hidden;
+}
+.tile img { width: 100%; height: 100%; }
+.tile:focus-visible { outline: 4px solid #fff; outline-offset: 6px; border-radius: 28%; }
+</style>
+</head>
+<body>
+<main id="grid" aria-label="Games"></main>
+<script src="games.js"></script>
+<script src="shared/app.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.getElementById('grid').innerHTML = self.GAMES.map(g =>
+    `<a class="tile" href="${esc(g.dir)}">
+       <span class="pic" style="background:${esc(g.color)}"><img src="${esc(g.dir)}thumb.svg" alt=""></span>
+       <span>${esc(g.name)}</span>
+     </a>`).join('');
+}
+</script>
+</body>
+</html>
