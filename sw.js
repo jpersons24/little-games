@@ -1,6 +1,6 @@
 /* Service worker: makes the app work offline.
    Bump CACHE_VERSION whenever you change or add files. */
-const CACHE_VERSION = 'little-games-v3';
+const CACHE_VERSION = 'little-games-v4';
 
 importScripts('games.js');
 
